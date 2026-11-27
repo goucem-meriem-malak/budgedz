@@ -1,0 +1,39 @@
+# Private
+SETUP.md
+.env
+.env.*
+!.env.example
+secrets/
+!secrets/*.example.json
+keys.json
+*.pem
+*.key
+*.p12
+*.pfx
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
+serviceAccount*.json
+firebase-adminsdk*.json
+*.jks
+*.keystore
+key.properties
+local.properties
+*.mobileprovision
+# Build / tooling
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+node_modules/
+coverage/
+*.log
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
