@@ -12,9 +12,9 @@
 Budgedz is an envelope-style budgeting app with a glass design. Everything stays on the phone: no account, no server, no ads.
 
 ## Screenshots
-| Budget | Targets | History | Settings |
-|---|---|---|---|
-| ![Budget](docs/images/screenshot-budget.png) | ![Targets](docs/images/screenshot-targets.png) | ![History](docs/images/screenshot-history.png) | ![Settings](docs/images/screenshot-settings.png) |
+| Budget                                       | Targets                                        | History                                       | Settings                                        |
+|----------------------------------------------|------------------------------------------------|-----------------------------------------------|-------------------------------------------------|
+| ![Budget](docs/images/budget.jpg) | ![Targets](docs/images/targets.jpg) | ![History](docs/images/history.jpg) | ![Settings](docs/images/settings.jpg) |
 
 ## Features
 - Monthly income with a projected end-of-month remainder and real-time cash left
