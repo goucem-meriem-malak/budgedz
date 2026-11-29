@@ -16,6 +16,7 @@ Budgedz is an envelope-style budgeting app with a glass design. Everything stays
 |----------------------------------------------|------------------------------------------------|-----------------------------------------------|-------------------------------------------------|
 | ![Budget](docs/images/budget.jpg) | ![Targets](docs/images/targets.jpg) | ![History](docs/images/history.jpg) | ![Settings](docs/images/settings.jpg) |
 
+
 ## Features
 - Monthly income with a projected end-of-month remainder and real-time cash left
 - Category envelopes: tap, type an amount, subtract (with note, timestamp, undo, low and over warnings)
