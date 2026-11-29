@@ -43,6 +43,7 @@ DESIGN.md   UI/UX blueprint
 docs/       architecture, security checklist, legal drafts
 ```
 
+
 ## Run it
 Prerequisites: Flutter 3.27 or newer with the Android toolchain.
 ```bash
