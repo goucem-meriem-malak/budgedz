@@ -14,7 +14,10 @@ class Store extends ChangeNotifier {
   static String _id() => '${DateTime.now().microsecondsSinceEpoch}${_n++}';
 
   String lang = 'en';
-  String currency = '\$';
+  static const Map<String, String> currencies = {'DZD': 'DA', 'USD': '\$', 'EUR': '€', 'GBP': '£'};
+  String currency = 'DZD';
+  String get symbol => currencies[currency] ?? 'DA';
+  int? rolloverSaved;
   ThemeMode mode = ThemeMode.system;
   String monthKey = monthKeyOf(DateTime.now());
   List<IncomeEntry> income = [];
@@ -37,7 +40,8 @@ class Store extends ChangeNotifier {
       List<T> list<T>(String k, T Function(Map<String, dynamic>) f) =>
           ((m[k] as List?) ?? const []).map((e) => f(e as Map<String, dynamic>)).toList();
       lang = (m['lang'] as String?) ?? 'en';
-      currency = (m['cur'] as String?) ?? '\$';
+      final c = (m['cur'] as String?) ?? 'DZD';
+      currency = currencies.containsKey(c) ? c : (const {'\$': 'USD', '€': 'EUR', '£': 'GBP'}[c] ?? 'DZD');
       mode = ThemeMode.values.firstWhere((x) => x.name == m['mode'], orElse: () => ThemeMode.system);
       monthKey = (m['month'] as String?) ?? monthKey;
       pool = (m['pool'] as num?)?.toInt() ?? 0;
@@ -50,6 +54,7 @@ class Store extends ChangeNotifier {
     } catch (_) {
       // Corrupted data: keep defaults rather than crash.
     }
+    autoRollover();
   }
 
   Map<String, dynamic> toJson() => {
@@ -93,9 +98,8 @@ class Store extends ChangeNotifier {
   void setLang(String v) { lang = v; _save(); }
   void setMode(ThemeMode v) { mode = v; _save(); }
   void setCurrency(String v) {
-    final t = v.trim();
-    if (t.isEmpty || t.length > 5) return;
-    currency = t;
+    if (!currencies.containsKey(v)) return;
+    currency = v;
     _save();
   }
 
@@ -184,10 +188,22 @@ class Store extends ChangeNotifier {
     return saved;
   }
 
+  /// At the start of a new calendar month, the previous month closes by itself
+  /// and whatever is left goes into the savings pool.
+  void autoRollover() {
+    if (!isNewMonth) return;
+    if (startedWith > 0 || txns.isNotEmpty) {
+      rolloverSaved = closeMonth();
+    } else {
+      monthKey = monthKeyOf(DateTime.now());
+      _save();
+    }
+  }
+
   void resetAll() {
     final l = lang, m = mode;
     income = []; cats = []; txns = []; targets = []; archive = []; history = [];
-    pool = 0; currency = '\$'; lang = l; mode = m; monthKey = monthKeyOf(DateTime.now());
+    pool = 0; currency = 'DZD'; lang = l; mode = m; monthKey = monthKeyOf(DateTime.now());
     _save();
   }
 }

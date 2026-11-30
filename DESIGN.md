@@ -9,14 +9,14 @@ Glassmorphism (frosted translucent panels over a soft violet gradient with light
 - Compromise between references: the dark purple music app gives the dark theme depth; the blue-lavender glass app gives the light theme airiness. Neumorphism is not used (poor contrast).
 
 ## 3. Logo and palette
-The logo is a silver coin with a dollar sign. Brand = silver + lavender.
+The logo is the coin with a dollar sign, recolored from silver to violet shades so it matches the lavender theme. Glass panels all use real blur, a gradient edge highlight and three colored background orbs; segmented controls are custom glass pills.
 | Token | Dark | Light |
 |---|---|---|
-| bgTop / bgBottom | #120F24 / #2A1F5C | #EEEAFE / #D6CCFB |
+| bgTop / bgBottom | #120F24 / #2A1F5C | #DCD3FF / #AEB4FF |
 | Orbs | #7C5CFF, #B9A7FF | same, softer |
 | Primary button gradient | #7A5CFF → #5B3FE0 (white text, AA) | same |
 | Text / muted | #F5F3FF / #B4AED0 | #1B1633 / #4F4870 |
-| Silver (logo) | #C9CBD6 | #C9CBD6 |
+| Logo | Coin recolored to violet shades (#1B0E5A, #7A5CFF, #F3EEFF) to match the theme | same |
 | Success / Warning / Danger | #34D399 / #FBBF24 / #FF8A8A | #047857 / #B45309 / #B91C1C |
 All tokens live in `lib/core/theme.dart`. Both themes are designed separately.
 

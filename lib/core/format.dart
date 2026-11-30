@@ -1,4 +1,4 @@
-const String kAppVersion = '1.0.0';
+const String kAppVersion = '1.0.1';
 const String kContactEmail = 'goucem.meriemmalak.001@gmail.com';
 
 String _two(int n) => n.toString().padLeft(2, '0');

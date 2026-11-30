@@ -113,7 +113,7 @@ class _TargetCard extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(target.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tx(16, w: FontWeight.w600)),
-              Text('${fmtMoney(allocated, st.currency, compact: true)} / ${fmtMoney(target.amount, st.currency, compact: true)}',
+              Text('${fmtMoney(allocated, st.symbol, compact: true)} / ${fmtMoney(target.amount, st.symbol, compact: true)}',
                   textDirection: TextDirection.ltr, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tx(13, c: p.muted)),
             ]),
           ),
@@ -134,8 +134,7 @@ class _TargetCard extends StatelessWidget {
               onTap: () {
                 final messenger = ScaffoldMessenger.of(context);
                 if (st.markPurchased(target.id)) {
-                  messenger.clearSnackBars();
-                  messenger.showSnackBar(SnackBar(margin: const EdgeInsets.fromLTRB(Tk.s16, 0, Tk.s16, 104), content: Text(s.t('purchased'))));
+                  toast(messenger, Text(s.t('purchased')));
                 }
               },
             ),

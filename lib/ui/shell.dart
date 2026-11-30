@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
+import '../data/store.dart';
 import 'budget_screen.dart';
 import 'history_screen.dart';
 import 'settings_screen.dart';
@@ -12,11 +15,41 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> {
+class _ShellState extends State<Shell> with WidgetsBindingObserver {
   int _tab = 0;
   static const _screens = [BudgetScreen(), TargetsScreen(), HistoryScreen(), SettingsScreen()];
   static const _icons = [Icons.account_balance_wallet_rounded, Icons.flag_rounded, Icons.history_rounded, Icons.settings_rounded];
   static const _keys = ['tabBudget', 'tabTargets', 'tabHistory', 'tabSettings'];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _notice());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      StoreScope.of(context).autoRollover();
+      _notice();
+    }
+  }
+
+  void _notice() {
+    if (!mounted) return;
+    final st = StoreScope.of(context);
+    final v = st.rolloverSaved;
+    if (v == null) return;
+    st.rolloverSaved = null;
+    toast(ScaffoldMessenger.of(context), Text('${S.of(context).t('addedToPool')}: ${fmtMoney(v, st.symbol)}', textDirection: TextDirection.ltr));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,42 +157,35 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
               builder: (ctx, _) {
                 final p = Pal.of(ctx);
                 final t = _c.value;
-                final scale = 0.82 + 0.18 * const Interval(0, 0.5, curve: Curves.easeOutBack).transform(t);
-                final fade = const Interval(0, 0.3).transform(t);
-                final sweep = const Interval(0.25, 0.8, curve: Curves.easeInOut).transform(t);
-                final word = const Interval(0.4, 0.7, curve: Tk.ease).transform(t);
+                final sweep = const Interval(0.2, 0.75, curve: Curves.easeInOut).transform(t);
+                final word = const Interval(0.35, 0.65, curve: Tk.ease).transform(t);
                 final out = 1 - const Interval(0.8, 1).transform(t);
                 return Opacity(
                   opacity: out,
                   child: ColoredBox(
                     color: p.bgTop,
-                    child: Center(
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Opacity(
-                          opacity: fade,
-                          child: Transform.scale(
-                            scale: scale,
-                            child: ShaderMask(
-                              blendMode: BlendMode.srcATop,
-                              shaderCallback: (r) => LinearGradient(
-                                begin: Alignment(-2 + 3 * sweep, -0.5),
-                                end: Alignment(-1 + 3 * sweep, 0.5),
-                                colors: [Colors.transparent, Colors.white.withValues(alpha: 0.55), Colors.transparent],
-                              ).createShader(r),
-                              child: Image.asset('assets/images/logo.png', width: 112, height: 112),
-                            ),
-                          ),
+                    child: Stack(fit: StackFit.expand, children: [
+                      Center(
+                        child: ShaderMask(
+                          blendMode: BlendMode.srcATop,
+                          shaderCallback: (r) => LinearGradient(
+                            begin: Alignment(-2 + 3 * sweep, -0.5),
+                            end: Alignment(-1 + 3 * sweep, 0.5),
+                            colors: [Colors.transparent, Colors.white.withValues(alpha: 0.6), Colors.transparent],
+                          ).createShader(r),
+                          child: Image.asset('assets/images/logo.png', width: 112, height: 112),
                         ),
-                        const SizedBox(height: Tk.s16),
-                        Opacity(
-                          opacity: word,
-                          child: Transform.translate(
-                            offset: Offset(0, (1 - word) * 8),
+                      ),
+                      Center(
+                        child: Transform.translate(
+                          offset: Offset(0, 88 + (1 - word) * 8),
+                          child: Opacity(
+                            opacity: word,
                             child: Text('Budgedz', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.7, color: p.text, decoration: TextDecoration.none)),
                           ),
                         ),
-                      ]),
-                    ),
+                      ),
+                    ]),
                   ),
                 );
               },

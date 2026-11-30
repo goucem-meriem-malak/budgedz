@@ -1,7 +1,7 @@
 name: budgedz
 description: Envelope-style budgeting with priority savings targets. Offline, private, free.
 publish_to: none
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
@@ -34,12 +34,12 @@ flutter_launcher_icons:
   adaptive_icon_foreground: assets/images/logo_foreground.png
 
 flutter_native_splash:
-  color: "#EEEAFE"
+  color: "#DCD3FF"
   color_dark: "#120F24"
   image: assets/images/logo_splash.png
   image_dark: assets/images/logo_splash.png
   android_12:
-    color: "#EEEAFE"
+    color: "#DCD3FF"
     color_dark: "#120F24"
-    image: assets/images/logo_foreground.png
-    image_dark: assets/images/logo_foreground.png
+    image: assets/images/logo_splash12.png
+    image_dark: assets/images/logo_splash12.png

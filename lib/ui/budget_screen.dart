@@ -15,11 +15,7 @@ class BudgetScreen extends StatelessWidget {
     final ok = await confirmDialog(context, title: s.t('closeTitle'), body: s.t('closeBody'), action: s.t('closeMonth'), danger: false);
     if (!ok) return;
     final saved = st.closeMonth();
-    messenger.clearSnackBars();
-    messenger.showSnackBar(SnackBar(
-      margin: const EdgeInsets.fromLTRB(Tk.s16, 0, Tk.s16, 104),
-      content: Text('${s.t('addedToPool')}: ${fmtMoney(saved, st.currency)}', textDirection: TextDirection.ltr),
-    ));
+    toast(messenger, Text('${s.t('addedToPool')}: ${fmtMoney(saved, st.symbol)}', textDirection: TextDirection.ltr));
   }
 
   @override
@@ -53,24 +49,6 @@ class BudgetScreen extends StatelessWidget {
             ]),
           ),
           const SizedBox(height: Tk.s16),
-          if (st.isNewMonth)
-            Reveal(
-              index: i++,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: Tk.s16),
-                child: Glass(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Row(children: [
-                      Icon(Icons.event_repeat_rounded, color: p.warning),
-                      const SizedBox(width: Tk.s12),
-                      Expanded(child: Text(s.t('newMonthBanner'), style: context.tx(14))),
-                    ]),
-                    const SizedBox(height: Tk.s12),
-                    GButton(label: s.t('closeMonth'), compact: true, onTap: () => _close(context)),
-                  ]),
-                ),
-              ),
-            ),
           Reveal(
             index: i++,
             child: Glass(
@@ -187,7 +165,7 @@ class _CatRow extends StatelessWidget {
                 const SizedBox(width: Tk.s8),
               ],
               Expanded(
-                child: Text('${fmtMoney(spent, st.currency, compact: true)} / ${fmtMoney(cat.budget, st.currency, compact: true)}',
+                child: Text('${fmtMoney(spent, st.symbol, compact: true)} / ${fmtMoney(cat.budget, st.symbol, compact: true)}',
                     textDirection: TextDirection.ltr, textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tx(12, c: p.muted)),
               ),
             ]),

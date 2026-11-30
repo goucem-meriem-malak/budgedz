@@ -27,6 +27,7 @@ class S {
   static final Map<String, Map<String, String>> _m = {
     'en': {
       'tagline': 'Plan every coin. Keep what is left.',
+      'curDZD': 'Algerian dinar', 'curUSD': 'US dollar', 'curEUR': 'Euro', 'curGBP': 'Pound sterling',
       'tabBudget': 'Budget', 'tabTargets': 'Targets', 'tabHistory': 'History', 'tabSettings': 'Settings',
       'actualLeft': 'Left to spend', 'startedWith': 'Started with', 'totalBudgeted': 'Budgeted', 'projectedLeft': 'Projected left',
       'overBudget': 'Your budgets are higher than your income.',
@@ -55,6 +56,7 @@ class S {
     },
     'fr': {
       'tagline': 'Planifiez chaque pièce. Gardez le reste.',
+      'curDZD': 'Dinar algérien', 'curUSD': 'Dollar américain', 'curEUR': 'Euro', 'curGBP': 'Livre sterling',
       'tabBudget': 'Budget', 'tabTargets': 'Objectifs', 'tabHistory': 'Historique', 'tabSettings': 'Réglages',
       'actualLeft': 'Reste à dépenser', 'startedWith': 'Départ', 'totalBudgeted': 'Budgété', 'projectedLeft': 'Reste prévu',
       'overBudget': 'Vos budgets dépassent vos revenus.',
@@ -83,6 +85,7 @@ class S {
     },
     'ar': {
       'tagline': 'خطّط لكل قطعة نقد. وادّخر ما تبقّى.',
+      'curDZD': 'دينار جزائري', 'curUSD': 'دولار أمريكي', 'curEUR': 'يورو', 'curGBP': 'جنيه إسترليني',
       'tabBudget': 'الميزانية', 'tabTargets': 'الأهداف', 'tabHistory': 'السجل', 'tabSettings': 'الإعدادات',
       'actualLeft': 'المتبقي للإنفاق', 'startedWith': 'بدأتَ بـ', 'totalBudgeted': 'المخصّص', 'projectedLeft': 'المتوقع بقاؤه',
       'overBudget': 'ميزانياتك أكبر من دخلك.',

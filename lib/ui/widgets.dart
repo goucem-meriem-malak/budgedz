@@ -31,7 +31,8 @@ class Backdrop extends StatelessWidget {
         ),
       ),
       Positioned(top: -120, left: -100, child: _Orb(color: p.orbA, size: 380)),
-      Positioned(bottom: -140, right: -120, child: _Orb(color: p.orbB, size: 420)),
+      Positioned(top: 260, right: -150, child: _Orb(color: p.orbC, size: 330)),
+      Positioned(bottom: -140, left: -60, child: _Orb(color: p.orbB, size: 420)),
       Positioned.fill(child: child),
     ]);
   }
@@ -45,7 +46,7 @@ class _Orb extends StatelessWidget {
   Widget build(BuildContext context) => IgnorePointer(
         child: Container(
           width: size, height: size,
-          decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [color.withValues(alpha: 0.45), color.withValues(alpha: 0)])),
+          decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [color.withValues(alpha: 0.6), color.withValues(alpha: 0)])),
         ),
       );
 }
@@ -91,8 +92,27 @@ class _PressableState extends State<Pressable> {
   }
 }
 
+class _Edge extends CustomPainter {
+  _Edge(this.r, this.hi, this.lo);
+  final double r;
+  final Color hi, lo;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rr = RRect.fromRectAndRadius(rect.deflate(0.6), Radius.circular(r - 0.6));
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [hi, lo, Color.lerp(hi, lo, 0.5)!]).createShader(rect);
+    canvas.drawRRect(rr, paint);
+  }
+
+  @override
+  bool shouldRepaint(_Edge o) => o.r != r || o.hi != hi || o.lo != lo;
+}
+
 class Glass extends StatelessWidget {
-  const Glass({super.key, required this.child, this.padding = const EdgeInsets.all(Tk.s16), this.radius = Tk.r24, this.blur = false, this.onTap});
+  const Glass({super.key, required this.child, this.padding = const EdgeInsets.all(Tk.s16), this.radius = Tk.r24, this.blur = true, this.onTap});
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
@@ -102,20 +122,73 @@ class Glass extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     final r = BorderRadius.circular(radius);
-    Widget box = Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        borderRadius: r,
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [p.glassHi, p.glassLo]),
-        border: Border.all(color: p.border, width: 1),
+    Widget box = CustomPaint(
+      foregroundPainter: _Edge(radius, p.edgeHi, p.edgeLo),
+      child: Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          borderRadius: r,
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [p.glassHi, p.glassLo]),
+        ),
+        child: child,
       ),
-      child: child,
     );
     if (blur) {
-      box = ClipRRect(borderRadius: r, child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: box));
+      box = ClipRRect(borderRadius: r, child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: box));
     }
     return onTap == null ? box : Pressable(onTap: onTap, child: box);
   }
+}
+
+class GSegment<T> extends StatelessWidget {
+  const GSegment({super.key, required this.options, required this.value, required this.onChanged});
+  final List<(T, String)> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    return Container(
+      height: 52,
+      padding: const EdgeInsets.all(Tk.s4),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.r20), color: p.field, border: Border.all(color: p.border)),
+      child: Row(children: [
+        for (final o in options)
+          Expanded(
+            child: Semantics(
+              selected: o.$1 == value,
+              child: Pressable(
+                onTap: () => onChanged(o.$1),
+                label: o.$2,
+                child: AnimatedContainer(
+                  duration: context.reduce ? Duration.zero : const Duration(milliseconds: 250),
+                  curve: Tk.ease,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.r16), gradient: o.$1 == value ? Pal.btn : null),
+                  child: Text(o.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tx(14, w: FontWeight.w600, c: o.$1 == value ? Colors.white : p.text)),
+                ),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Shows a snackbar that always disappears on its own.
+void toast(ScaffoldMessengerState m, Widget content, {SnackBarAction? action, Duration after = const Duration(seconds: 4)}) {
+  m.clearSnackBars();
+  final c = m.showSnackBar(SnackBar(
+    margin: const EdgeInsets.fromLTRB(Tk.s16, 0, Tk.s16, 104),
+    duration: after,
+    content: content,
+    action: action,
+  ));
+  var gone = false;
+  c.closed.then((_) => gone = true);
+  Future<void>.delayed(after + const Duration(milliseconds: 200), () {
+    if (!gone) c.close();
+  });
 }
 
 class Reveal extends StatelessWidget {
@@ -177,7 +250,7 @@ class Money extends StatelessWidget {
   Widget build(BuildContext context) => FittedBox(
         fit: BoxFit.scaleDown,
         alignment: AlignmentDirectional.centerStart,
-        child: Text(fmtMoney(cents, context.store.currency, compact: compact),
+        child: Text(fmtMoney(cents, context.store.symbol, compact: compact),
             textDirection: TextDirection.ltr, maxLines: 1, style: context.tx(size, w: w, c: color, ls: size >= 20 ? -0.025 : 0)),
       );
 }
@@ -350,6 +423,6 @@ class AmountField extends StatelessWidget {
         style: context.tx(28, w: FontWeight.w700),
         textInputAction: TextInputAction.done,
         onSubmitted: onSubmit == null ? null : (_) => onSubmit!(),
-        decoration: fieldDeco(context, label, error: error, suffix: context.store.currency),
+        decoration: fieldDeco(context, label, error: error, suffix: context.store.symbol),
       );
 }

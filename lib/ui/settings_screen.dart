@@ -2,32 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
+import '../data/store.dart';
 import 'widgets.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
-
-  Future<void> _currency(BuildContext context) async {
-    final s = context.s;
-    final st = context.store;
-    final p = context.pal;
-    final ctrl = TextEditingController(text: st.currency);
-    final v = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: p.sheet,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r28)),
-        title: Text(s.t('currency'), style: ctx.tx(18, w: FontWeight.w700)),
-        content: TextField(controller: ctrl, autofocus: true, maxLength: 5, decoration: fieldDeco(ctx, s.t('currencyHint'))),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(s.t('cancel'), style: TextStyle(color: p.muted))),
-          TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(s.t('save'), style: const TextStyle(fontWeight: FontWeight.w700))),
-        ],
-      ),
-    );
-    ctrl.dispose();
-    if (v != null) st.setCurrency(v);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,37 +23,29 @@ class SettingsScreen extends StatelessWidget {
           Reveal(
             index: i++,
             child: Glass(
+              radius: Tk.r28,
+              padding: const EdgeInsets.all(20),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(s.t('language'), style: context.tx(14, w: FontWeight.w600, c: p.muted)),
                 const SizedBox(height: Tk.s8),
-                SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: 'en', label: Text('English')),
-                    ButtonSegment(value: 'ar', label: Text('العربية')),
-                    ButtonSegment(value: 'fr', label: Text('Français')),
-                  ],
-                  selected: {st.lang},
-                  onSelectionChanged: (v) => st.setLang(v.first),
+                GSegment<String>(
+                  options: const [('en', 'English'), ('ar', 'العربية'), ('fr', 'Français')],
+                  value: st.lang,
+                  onChanged: st.setLang,
                 ),
                 const SizedBox(height: Tk.s16),
                 Text(s.t('theme'), style: context.tx(14, w: FontWeight.w600, c: p.muted)),
                 const SizedBox(height: Tk.s8),
-                SegmentedButton<ThemeMode>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(value: ThemeMode.system, label: Text(s.t('themeSystem'))),
-                    ButtonSegment(value: ThemeMode.light, label: Text(s.t('themeLight'))),
-                    ButtonSegment(value: ThemeMode.dark, label: Text(s.t('themeDark'))),
-                  ],
-                  selected: {st.mode},
-                  onSelectionChanged: (v) => st.setMode(v.first),
+                GSegment<ThemeMode>(
+                  options: [(ThemeMode.system, s.t('themeSystem')), (ThemeMode.light, s.t('themeLight')), (ThemeMode.dark, s.t('themeDark'))],
+                  value: st.mode,
+                  onChanged: st.setMode,
                 ),
               ]),
             ),
           ),
           const SizedBox(height: Tk.s12),
-          Reveal(index: i++, child: _Row(icon: Icons.attach_money_rounded, label: s.t('currency'), value: st.currency, onTap: () => _currency(context))),
+          Reveal(index: i++, child: const _CurrencyRow()),
           const SizedBox(height: Tk.s12),
           Reveal(index: i++, child: _Row(icon: Icons.policy_rounded, label: s.t('legal'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LegalScreen())))),
           const SizedBox(height: Tk.s12),
@@ -85,8 +56,7 @@ class SettingsScreen extends StatelessWidget {
               onTap: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 await Clipboard.setData(ClipboardData(text: st.exportJson()));
-                messenger.clearSnackBars();
-                messenger.showSnackBar(SnackBar(margin: const EdgeInsets.fromLTRB(Tk.s16, 0, Tk.s16, 104), content: Text(s.t('exported'))));
+                toast(messenger, Text(s.t('exported')));
               },
             ),
           ),
@@ -119,11 +89,73 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
+class _IconChip extends StatelessWidget {
+  const _IconChip(this.icon, {this.danger = false});
+  final IconData icon;
+  final bool danger;
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    return Container(
+      width: 40, height: 40,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: danger ? null : Pal.btn,
+        color: danger ? p.danger.withValues(alpha: 0.18) : null,
+        border: Border.all(color: danger ? p.danger.withValues(alpha: 0.5) : p.border),
+      ),
+      child: Icon(icon, size: 20, color: danger ? p.danger : Colors.white),
+    );
+  }
+}
+
+class _CurrencyRow extends StatelessWidget {
+  const _CurrencyRow();
+  @override
+  Widget build(BuildContext context) {
+    final st = context.store;
+    final s = context.s;
+    final p = context.pal;
+    return Glass(
+      padding: const EdgeInsets.symmetric(horizontal: Tk.s16),
+      child: PopupMenuButton<String>(
+        tooltip: s.t('currency'),
+        color: p.sheet,
+        position: PopupMenuPosition.under,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r20), side: BorderSide(color: p.border)),
+        onSelected: st.setCurrency,
+        itemBuilder: (_) => [
+          for (final e in Store.currencies.entries)
+            PopupMenuItem<String>(
+              value: e.key,
+              height: 48,
+              child: Row(children: [
+                SizedBox(width: 36, child: Text(e.value, textDirection: TextDirection.ltr, style: context.tx(16, w: FontWeight.w700))),
+                Expanded(child: Text('${e.key} \u00B7 ${s.t('cur${e.key}')}', style: context.tx(15))),
+                if (e.key == st.currency) Icon(Icons.check_rounded, color: p.success),
+              ]),
+            ),
+        ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Row(children: [
+            const _IconChip(Icons.payments_rounded),
+            const SizedBox(width: Tk.s12),
+            Expanded(child: Text(s.t('currency'), style: context.tx(16, w: FontWeight.w600))),
+            Text('${st.currency} \u00B7 ${st.symbol}', textDirection: TextDirection.ltr, style: context.tx(15, c: p.muted)),
+            const SizedBox(width: Tk.s4),
+            Icon(Icons.expand_more_rounded, color: p.muted),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 class _Row extends StatelessWidget {
-  const _Row({required this.icon, required this.label, required this.onTap, this.value, this.danger = false});
+  const _Row({required this.icon, required this.label, required this.onTap, this.danger = false});
   final IconData icon;
   final String label;
-  final String? value;
   final bool danger;
   final VoidCallback onTap;
   @override
@@ -135,10 +167,9 @@ class _Row extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Row(children: [
-          Icon(icon, color: danger ? p.danger : p.muted),
+          _IconChip(icon, danger: danger),
           const SizedBox(width: Tk.s12),
           Expanded(child: Text(label, style: context.tx(16, w: FontWeight.w600, c: danger ? p.danger : null))),
-          if (value != null) Text(value!, textDirection: TextDirection.ltr, style: context.tx(15, c: p.muted)),
           if (!danger) Icon(Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, color: p.muted),
         ]),
       ),

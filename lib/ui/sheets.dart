@@ -38,13 +38,11 @@ class _ExpenseSheetState extends State<_ExpenseSheet> {
     final nav = Navigator.of(context);
     final t = st.addExpense(widget.cat.id, v, _note.text.trim());
     nav.pop();
-    messenger.clearSnackBars();
-    messenger.showSnackBar(SnackBar(
-      margin: const EdgeInsets.fromLTRB(Tk.s16, 0, Tk.s16, 104),
-      duration: const Duration(seconds: 4),
-      content: Text('\u2212${fmtMoney(v, st.currency)} \u00B7 ${widget.cat.name}', textDirection: TextDirection.ltr),
+    toast(
+      messenger,
+      Text('\u2212${fmtMoney(v, st.symbol)} \u00B7 ${widget.cat.name}', textDirection: TextDirection.ltr),
       action: SnackBarAction(label: s.t('undo'), onPressed: () => st.removeTxn(t.id)),
-    ));
+    );
   }
 
   @override
@@ -101,12 +99,7 @@ class _IncomeSheetState extends State<_IncomeSheet> {
     final s = context.s;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       _title(context, s.t('income'), icon: Icons.payments_rounded),
-      SegmentedButton<bool>(
-        showSelectedIcon: false,
-        segments: [ButtonSegment(value: false, label: Text(s.t('setStarting'))), ButtonSegment(value: true, label: Text(s.t('addExtra')))],
-        selected: {_extra},
-        onSelectionChanged: (v) => setState(() => _extra = v.first),
-      ),
+      GSegment<bool>(options: [(false, s.t('setStarting')), (true, s.t('addExtra'))], value: _extra, onChanged: (v) => setState(() => _extra = v)),
       const SizedBox(height: Tk.s16),
       AmountField(controller: _amt, label: s.t('amount'), error: _err, onSubmit: _submit),
       const SizedBox(height: Tk.s12),
@@ -342,12 +335,7 @@ class _PoolSheetState extends State<_PoolSheet> {
     final s = context.s;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       _title(context, s.t('adjustPool'), icon: Icons.savings_rounded),
-      SegmentedButton<bool>(
-        showSelectedIcon: false,
-        segments: [ButtonSegment(value: false, label: Text(s.t('deposit'))), ButtonSegment(value: true, label: Text(s.t('withdraw')))],
-        selected: {_out},
-        onSelectionChanged: (v) => setState(() => _out = v.first),
-      ),
+      GSegment<bool>(options: [(false, s.t('deposit')), (true, s.t('withdraw'))], value: _out, onChanged: (v) => setState(() => _out = v)),
       const SizedBox(height: Tk.s16),
       AmountField(controller: _amt, label: s.t('amount'), error: _err, onSubmit: _submit),
       const SizedBox(height: Tk.s16),

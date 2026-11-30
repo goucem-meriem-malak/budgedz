@@ -66,6 +66,30 @@ void main() {
     expect(s.history.first.breakdown['Food'], u(7000));
   });
 
+  test('a new month closes itself and sends leftovers to the savings pool', () async {
+    final s = await _store();
+    s.setStarting(u(50000), '');
+    s.addCategory('Food', u(20000), 1);
+    s.addExpense(s.cats.first.id, u(7000), '');
+    s.monthKey = '2020-01';
+    s.autoRollover();
+    expect(s.pool, u(43000));
+    expect(s.history.length, 1);
+    expect(s.history.first.key, '2020-01');
+    expect(s.rolloverSaved, u(43000));
+    expect(s.isNewMonth, isFalse);
+  });
+
+  test('currency is limited to the four choices, default dinar', () async {
+    final s = await _store();
+    expect(s.currency, 'DZD');
+    expect(s.symbol, 'DA');
+    s.setCurrency('XYZ');
+    expect(s.currency, 'DZD');
+    s.setCurrency('EUR');
+    expect(s.symbol, '€');
+  });
+
   test('undo restores an expense', () async {
     final s = await _store();
     s.addCategory('Food', u(100), 0);
