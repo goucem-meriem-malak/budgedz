@@ -21,13 +21,13 @@ class Pal {
 
   static const night = Pal._(
     dark: true, bgTop: Color(0xFF120F24), bgBottom: Color(0xFF2A1F5C), orbA: Color(0xFF7C5CFF), orbB: Color(0xFF5B7BFF), orbC: Color(0xFFC06CFF),
-    glassHi: Color(0x33FFFFFF), glassLo: Color(0x0DFFFFFF), border: Color(0x2EFFFFFF), edgeHi: Color(0x73FFFFFF), edgeLo: Color(0x1AFFFFFF),
+    glassHi: Color(0x40FFFFFF), glassLo: Color(0x14FFFFFF), border: Color(0x2EFFFFFF), edgeHi: Color(0x73FFFFFF), edgeLo: Color(0x1AFFFFFF),
     text: Color(0xFFF5F3FF), muted: Color(0xFFB4AED0), sheet: Color(0xFF241B4D), field: Color(0x14FFFFFF),
     success: Color(0xFF34D399), warning: Color(0xFFFBBF24), danger: Color(0xFFFF8A8A),
   );
   static const day = Pal._(
     dark: false, bgTop: Color(0xFFDCD3FF), bgBottom: Color(0xFFAEB4FF), orbA: Color(0xFF8B6BFF), orbB: Color(0xFF7FB5FF), orbC: Color(0xFFFF9AD5),
-    glassHi: Color(0x99FFFFFF), glassLo: Color(0x40FFFFFF), border: Color(0x99FFFFFF), edgeHi: Color(0xE6FFFFFF), edgeLo: Color(0x33FFFFFF),
+    glassHi: Color(0xB3FFFFFF), glassLo: Color(0x66FFFFFF), border: Color(0x99FFFFFF), edgeHi: Color(0xE6FFFFFF), edgeLo: Color(0x33FFFFFF),
     text: Color(0xFF1B1633), muted: Color(0xFF453E66), sheet: Color(0xFFF4F1FF), field: Color(0x66FFFFFF),
     success: Color(0xFF047857), warning: Color(0xFFB45309), danger: Color(0xFFB91C1C),
   );

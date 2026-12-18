@@ -16,6 +16,8 @@ Future<void> main() async {
 class BudgedzApp extends StatelessWidget {
   const BudgedzApp({super.key, required this.store});
   final Store store;
+  static final ThemeData _light = buildTheme(Brightness.light);
+  static final ThemeData _dark = buildTheme(Brightness.dark);
 
   @override
   Widget build(BuildContext context) => StoreScope(
@@ -29,8 +31,8 @@ class BudgedzApp extends StatelessWidget {
             supportedLocales: const [Locale('en'), Locale('ar'), Locale('fr')],
             localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
             themeMode: st.mode,
-            theme: buildTheme(Brightness.light),
-            darkTheme: buildTheme(Brightness.dark),
+            theme: _light,
+            darkTheme: _dark,
             builder: (c, child) => Backdrop(child: child!),
             home: const SplashGate(child: Shell()),
           );

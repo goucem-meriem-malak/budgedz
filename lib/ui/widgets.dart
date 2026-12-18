@@ -112,7 +112,7 @@ class _Edge extends CustomPainter {
 }
 
 class Glass extends StatelessWidget {
-  const Glass({super.key, required this.child, this.padding = const EdgeInsets.all(Tk.s16), this.radius = Tk.r24, this.blur = true, this.onTap});
+  const Glass({super.key, required this.child, this.padding = const EdgeInsets.all(Tk.s16), this.radius = Tk.r24, this.blur = false, this.onTap});
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
@@ -196,16 +196,7 @@ class Reveal extends StatelessWidget {
   final int index;
   final Widget child;
   @override
-  Widget build(BuildContext context) {
-    if (context.reduce) return child;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 320 + index.clamp(0, 8) * 40),
-      curve: Tk.ease,
-      builder: (c, v, ch) => Opacity(opacity: v.clamp(0.0, 1.0), child: Transform.translate(offset: Offset(0, (1 - v) * 12), child: ch)),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => child;
 }
 
 class Bar extends StatelessWidget {
@@ -223,15 +214,10 @@ class Bar extends StatelessWidget {
         borderRadius: BorderRadius.circular(height),
         child: Stack(children: [
           Container(height: height, color: p.dark ? const Color(0x1FFFFFFF) : const Color(0x1F1B1633)),
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: v),
-            duration: context.reduce ? Duration.zero : const Duration(milliseconds: 500),
-            curve: Tk.ease,
-            builder: (c, w, _) => FractionallySizedBox(
-              alignment: AlignmentDirectional.centerStart,
-              widthFactor: w,
-              child: Container(height: height, decoration: BoxDecoration(gradient: LinearGradient(colors: [color, Color.lerp(color, Colors.white, 0.25)!]))),
-            ),
+          FractionallySizedBox(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: v,
+            child: Container(height: height, color: color),
           ),
         ]),
       ),

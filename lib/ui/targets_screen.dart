@@ -28,7 +28,7 @@ class TargetsScreen extends StatelessWidget {
           Reveal(
             index: 0,
             child: Glass(
-              blur: true, radius: Tk.r28, padding: const EdgeInsets.all(20),
+              radius: Tk.r28, padding: const EdgeInsets.all(20),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(s.t('pool'), style: context.tx(13, w: FontWeight.w500, c: p.muted)),
                 const SizedBox(height: Tk.s8),

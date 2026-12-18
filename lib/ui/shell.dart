@@ -63,15 +63,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       child: Scaffold(
         extendBody: true,
         body: Stack(children: [
-          AnimatedSwitcher(
-            duration: context.reduce ? Duration.zero : const Duration(milliseconds: 300),
-            switchInCurve: Tk.ease,
-            transitionBuilder: (w, a) => FadeTransition(
-              opacity: a,
-              child: SlideTransition(position: Tween(begin: const Offset(0, 0.02), end: Offset.zero).animate(a), child: w),
-            ),
-            child: KeyedSubtree(key: ValueKey(_tab), child: _screens[_tab]),
-          ),
+          KeyedSubtree(key: ValueKey(_tab), child: _screens[_tab]),
           Align(
             alignment: Alignment.bottomCenter,
             child: SafeArea(
@@ -79,7 +71,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(Tk.s16, 0, Tk.s16, Tk.s12),
                 child: Glass(
-                  blur: true, radius: Tk.r28, padding: const EdgeInsets.all(6),
+                  radius: Tk.r28, padding: const EdgeInsets.all(6),
                   child: Row(children: [
                     for (var i = 0; i < 4; i++)
                       Expanded(
@@ -88,9 +80,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                           child: Pressable(
                             onTap: () => setState(() => _tab = i),
                             label: s.t(_keys[i]),
-                            child: AnimatedContainer(
-                              duration: context.reduce ? Duration.zero : const Duration(milliseconds: 250),
-                              curve: Tk.ease,
+                            child: Container(
                               height: 56,
                               decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.r20 + 2), gradient: _tab == i ? Pal.btn : null),
                               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [

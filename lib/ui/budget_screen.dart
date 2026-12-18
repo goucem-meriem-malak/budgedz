@@ -52,7 +52,6 @@ class BudgetScreen extends StatelessWidget {
           Reveal(
             index: i++,
             child: Glass(
-              blur: true,
               radius: Tk.r28,
               padding: const EdgeInsets.all(20),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -64,6 +63,10 @@ class BudgetScreen extends StatelessWidget {
                 const SizedBox(height: 20),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(child: _Stat(label: s.t('startedWith'), cents: started, onTap: () => showIncomeSheet(context))),
+                  Expanded(child: _Stat(label: s.t('totalSpent'), cents: spent)),
+                ]),
+                const SizedBox(height: Tk.s16),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(child: _Stat(label: s.t('totalBudgeted'), cents: st.totalBudgeted)),
                   Expanded(child: _Stat(label: s.t('projectedLeft'), cents: projected, color: projected < 0 ? p.danger : p.success)),
                 ]),
@@ -114,7 +117,7 @@ class _Stat extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tx(12, c: context.pal.muted)),
             const SizedBox(height: Tk.s4),
-            Money(cents, size: 16, color: color, compact: true),
+            Money(cents, size: 18, color: color),
           ]),
         ),
       );

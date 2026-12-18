@@ -43,45 +43,39 @@ class _MonthTileState extends State<_MonthTile> {
     final entries = c.breakdown.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     return Glass(
       onTap: () => setState(() => _open = !_open),
-      child: AnimatedSize(
-        duration: context.reduce ? Duration.zero : const Duration(milliseconds: 300),
-        curve: Tk.ease,
-        alignment: Alignment.topCenter,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Expanded(child: Text(s.month(c.key), style: context.tx(18, w: FontWeight.w700, ls: -0.025))),
-            Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: p.muted),
-          ]),
-          const SizedBox(height: Tk.s12),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _cell(context, s.t('income'), c.income, null),
-            _cell(context, s.t('spent'), c.spent, null),
-            _cell(context, s.t('saved'), c.saved, p.success),
-          ]),
-          if (_open) ...[
-            const SizedBox(height: Tk.s16),
-            Text(s.t('breakdown'), style: context.tx(14, w: FontWeight.w700, c: p.muted)),
-            const SizedBox(height: Tk.s8),
-            for (final e in entries)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: Tk.s4),
-                child: Row(children: [
-                  Expanded(child: Text(e.key, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tx(15))),
-                  const SizedBox(width: Tk.s8),
-                  Flexible(child: Money(e.value, size: 15)),
-                ]),
-              ),
-          ],
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(s.month(c.key), style: context.tx(18, w: FontWeight.w700, ls: -0.025))),
+          Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: p.muted),
         ]),
-      ),
+        const SizedBox(height: Tk.s12),
+        _line(context, s.t('startedWith'), c.income, null),
+        _line(context, s.t('totalSpent'), c.spent, null),
+        _line(context, s.t('savedToPool'), c.saved, p.success),
+        if (_open) ...[
+          const SizedBox(height: Tk.s12),
+          Text(s.t('breakdown'), style: context.tx(14, w: FontWeight.w700, c: p.muted)),
+          const SizedBox(height: Tk.s8),
+          for (final e in entries)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Tk.s4),
+              child: Row(children: [
+                Expanded(child: Text(e.key, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tx(15))),
+                const SizedBox(width: Tk.s8),
+                Flexible(child: Money(e.value, size: 15)),
+              ]),
+            ),
+        ],
+      ]),
     );
   }
 
-  Widget _cell(BuildContext context, String label, int cents, Color? color) => Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: context.tx(12, c: context.pal.muted)),
-          const SizedBox(height: Tk.s4),
-          Money(cents, size: 16, color: color, compact: true),
+  Widget _line(BuildContext context, String label, int cents, Color? color) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: Tk.s4),
+        child: Row(children: [
+          Expanded(child: Text(label, style: context.tx(14, c: context.pal.muted))),
+          const SizedBox(width: Tk.s8),
+          Flexible(child: Money(cents, size: 17, color: color, w: FontWeight.w700)),
         ]),
       );
 }
